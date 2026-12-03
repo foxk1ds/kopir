@@ -1,0 +1,26 @@
+# Зависимости
+node_modules/
+
+# Сборка
+dist/
+dev-dist/
+
+# Окружение
+.env
+.env.local
+.env.*.local
+
+# Логи
+*.log
+npm-debug.log*
+
+# Редакторы / ОС
+.DS_Store
+.idea/
+.vscode/
+*.swp
+
+# Сгенерированные бинарники (скачиваются через `npm run setup:assets`)
+public/wasm/
+public/models/
+public/icons/*.png
