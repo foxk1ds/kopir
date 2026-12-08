@@ -18,6 +18,23 @@ export async function createSession(
   return (await db.add("sessions", session)) as number;
 }
 
+/**
+ * Возвращает id сессии для жеста, создавая её при первом обращении.
+ * Авто-сбор пишет десятки сэмплов в одну сессию, а не создаёт новую на каждый.
+ */
+export async function ensureSession(
+  gesture: string,
+  label: number,
+  targetRepeats: number,
+): Promise<number> {
+  const db = await getDB();
+  const existing = await db.getFromIndex("sessions", "by-gesture", gesture);
+  if (existing?.id !== undefined) {
+    return existing.id;
+  }
+  return createSession(gesture, label, targetRepeats);
+}
+
 /** Добавляет запись (сэмпл) в хранилище. */
 export async function addSample(sample: Sample): Promise<number> {
   const db = await getDB();

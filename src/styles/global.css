@@ -1,338 +1,78 @@
-/* QolBelgisi — глобальные стили. Тёмная тема, mobile-first. */
+/* QolBelgisi — глобальные стили. Тёмная тема, Tailwind, mobile-first. */
 
-:root {
-  --bg: #0b1220;
-  --bg-elev: #111a2c;
-  --bg-elev-2: #182238;
-  --border: #24304a;
-  --text: #e7ecf5;
-  --text-muted: #8a94a8;
-  --accent: #10b981;
-  --accent-soft: #34d399;
-  --danger: #ef4444;
-  --warning: #f59e0b;
-  --radius: 12px;
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    color-scheme: dark;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    @apply min-h-screen bg-zinc-950 font-sans text-zinc-100 antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  #root {
+    @apply min-h-screen;
+  }
+
+  ::selection {
+    @apply bg-emerald-400/30 text-emerald-50;
+  }
+
+  :focus-visible {
+    @apply outline-none ring-2 ring-emerald-400/60 ring-offset-2 ring-offset-zinc-950;
+  }
+
+  /* Тонкий скроллбар, чтобы тёмная тема не рвалась светлой полосой */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: #3f3f46 transparent;
+  }
+
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    @apply rounded-full bg-zinc-700;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
 }
 
-* {
-  box-sizing: border-box;
-}
+@layer utilities {
+  /* Мягкая сетка поверх камеры и hero-секции */
+  .hud-grid {
+    background-image:
+      linear-gradient(to right, rgb(255 255 255 / 0.05) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(255 255 255 / 0.05) 1px, transparent 1px);
+    background-size: 44px 44px;
+  }
 
-html,
-body,
-#root {
-  margin: 0;
-  padding: 0;
-  height: 100%;
-}
+  .bg-grid-faint {
+    background-image:
+      linear-gradient(to right, rgb(255 255 255 / 0.035) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(255 255 255 / 0.035) 1px, transparent 1px);
+    background-size: 72px 72px;
+  }
 
-body {
-  background: var(--bg);
-  color: var(--text);
-  -webkit-font-smoothing: antialiased;
-}
+  /* Радиальная маска: сетка растворяется к краям */
+  .mask-radial {
+    mask-image: radial-gradient(ellipse 70% 60% at 50% 35%, black 20%, transparent 75%);
+  }
 
-.app {
-  display: flex;
-  flex-direction: column;
-  min-height: 100%;
-  max-width: 560px;
-  margin: 0 auto;
-  padding-bottom: env(safe-area-inset-bottom);
-}
-
-/* Шапка */
-.app-header {
-  padding: 16px 16px 8px;
-}
-
-.app-title {
-  margin: 0;
-  font-size: 26px;
-  letter-spacing: -0.5px;
-}
-
-.app-subtitle {
-  color: var(--text-muted);
-  font-size: 14px;
-}
-
-.tabs {
-  display: flex;
-  gap: 8px;
-  margin-top: 12px;
-}
-
-.tab {
-  flex: 1;
-  padding: 10px 0;
-  background: var(--bg-elev);
-  color: var(--text-muted);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  font-size: 14px;
-  cursor: pointer;
-}
-
-.tab.active {
-  background: var(--accent);
-  color: #06271b;
-  border-color: var(--accent);
-  font-weight: 600;
-}
-
-.app-main {
-  flex: 1;
-  padding: 8px 16px 24px;
-}
-
-/* Камера + оверлей */
-.camera-wrap {
-  position: relative;
-  width: 100%;
-  aspect-ratio: 4 / 3;
-  background: #000;
-  border-radius: var(--radius);
-  overflow: hidden;
-  border: 1px solid var(--border);
-}
-
-.camera-video {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-}
-
-.camera-canvas {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-}
-
-/* Кнопки */
-.btn {
-  padding: 10px 16px;
-  border-radius: var(--radius);
-  border: 1px solid var(--border);
-  background: var(--bg-elev-2);
-  color: var(--text);
-  font-size: 14px;
-  cursor: pointer;
-}
-
-.btn:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-.btn.danger {
-  color: #ffd7d7;
-  border-color: #7f1d1d;
-  background: #3b1214;
-}
-
-.controls {
-  display: flex;
-  gap: 8px;
-  margin: 12px 0;
-  flex-wrap: wrap;
-}
-
-/* Статусы */
-.status-note {
-  margin: 8px 0;
-  font-size: 14px;
-  color: var(--text-muted);
-}
-
-.status-note.error {
-  color: #fca5a5;
-  background: #3b1214;
-  padding: 10px;
-  border-radius: var(--radius);
-}
-
-.status-note.muted {
-  color: var(--text-muted);
-}
-
-/* Результат жеста */
-.gesture-result {
-  margin: 16px 0;
-  text-align: center;
-}
-
-.gesture-text {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 2px;
-  min-height: 72px;
-  justify-content: center;
-}
-
-.gesture-kk {
-  font-size: 40px;
-  font-weight: 700;
-  line-height: 1.1;
-}
-
-.gesture-ru {
-  font-size: 18px;
-  opacity: 0.85;
-}
-
-.gesture-text.muted {
-  color: var(--text-muted);
-  font-size: 24px;
-}
-
-.confidence-bar {
-  height: 10px;
-  background: var(--bg-elev);
-  border-radius: 999px;
-  overflow: hidden;
-  margin: 8px auto 4px;
-  max-width: 320px;
-}
-
-.confidence-fill {
-  height: 100%;
-  transition: width 120ms ease, background-color 120ms ease;
-}
-
-.confidence-label {
-  font-size: 13px;
-}
-
-/* История */
-.gesture-history {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  align-items: center;
-  margin: 12px 0;
-  min-height: 28px;
-}
-
-.history-title {
-  font-size: 13px;
-  color: var(--text-muted);
-  margin-right: 4px;
-}
-
-.history-item {
-  background: var(--bg-elev);
-  border: 1px solid var(--border);
-  padding: 4px 10px;
-  border-radius: 999px;
-  font-size: 13px;
-}
-
-.muted {
-  color: var(--text-muted);
-}
-
-/* Прогресс загрузки модели */
-.model-progress {
-  margin: 8px 0;
-  font-size: 13px;
-  color: var(--text-muted);
-}
-
-.model-progress .confidence-bar {
-  margin: 6px 0 0;
-  max-width: none;
-}
-
-/* Задержка */
-.latency-note {
-  margin-top: 8px;
-  font-size: 12px;
-  color: var(--text-muted);
-  text-align: center;
-}
-
-/* Офлайн-баннер */
-.offline-banner {
-  background: var(--warning);
-  color: #3b2502;
-  text-align: center;
-  padding: 8px;
-  font-size: 13px;
-  font-weight: 600;
-}
-
-/* Сбор датасета */
-.countdown {
-  text-align: center;
-  font-size: 28px;
-  font-weight: 700;
-  color: var(--warning);
-  margin: 8px 0;
-}
-
-.recording-indicator {
-  text-align: center;
-  font-size: 18px;
-  font-weight: 600;
-  color: var(--danger);
-  margin: 8px 0;
-}
-
-.gesture-grid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 8px;
-  margin: 12px 0;
-}
-
-.gesture-cell {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 2px;
-  padding: 12px;
-  background: var(--bg-elev);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  color: var(--text);
-  cursor: pointer;
-  text-align: left;
-}
-
-.gesture-cell.selected {
-  border-color: var(--accent);
-  background: var(--bg-elev-2);
-}
-
-.gesture-cell:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-.gesture-cell-kk {
-  font-size: 18px;
-  font-weight: 600;
-}
-
-.gesture-cell-ru {
-  font-size: 13px;
-  color: var(--text-muted);
-}
-
-.gesture-cell-count {
-  font-size: 12px;
-  color: var(--accent-soft);
-  margin-top: 4px;
-}
-
-.dataset-actions {
-  display: flex;
-  gap: 8px;
-  margin: 12px 0 4px;
+  .text-balance {
+    text-wrap: balance;
+  }
 }

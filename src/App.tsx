@@ -1,37 +1,19 @@
-import { useState } from "react";
-import { RecognitionView } from "./components/RecognitionView";
-import { DatasetCollector } from "./components/DatasetCollector";
-import { OfflineBanner } from "./components/OfflineBanner";
+import { HashRouter, Navigate, Route, Routes } from "react-router-dom";
+import { LandingPage } from "./pages/LandingPage";
+import { AppPage } from "./pages/AppPage";
 
-type Tab = "recognize" | "collect";
-
+/**
+ * HashRouter, а не BrowserRouter: приложение живёт на любом поддомене
+ * (vite base: "./") и обязано работать офлайн/file:// без серверного fallback.
+ */
 export default function App() {
-  const [tab, setTab] = useState<Tab>("recognize");
-
   return (
-    <div className="app">
-      <OfflineBanner />
-      <header className="app-header">
-        <h1 className="app-title">QolBelgisi</h1>
-        <span className="app-subtitle">сурдопереводчик КЖЯ</span>
-        <nav className="tabs">
-          <button
-            className={tab === "recognize" ? "tab active" : "tab"}
-            onClick={() => setTab("recognize")}
-          >
-            Распознавание
-          </button>
-          <button
-            className={tab === "collect" ? "tab active" : "tab"}
-            onClick={() => setTab("collect")}
-          >
-            Сбор датасета
-          </button>
-        </nav>
-      </header>
-      <main className="app-main">
-        {tab === "recognize" ? <RecognitionView /> : <DatasetCollector />}
-      </main>
-    </div>
+    <HashRouter>
+      <Routes>
+        <Route path="/" element={<LandingPage />} />
+        <Route path="/app" element={<AppPage />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </HashRouter>
   );
 }

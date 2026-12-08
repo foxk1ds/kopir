@@ -32,8 +32,8 @@ export default defineConfig({
         short_name: "QolBelgisi",
         description:
           "Перевод казахского жестового языка (КЖЯ) в текст на казахском и русском. Работает офлайн, on-device.",
-        theme_color: "#0f766e",
-        background_color: "#0b1220",
+        theme_color: "#09090b",
+        background_color: "#09090b",
         display: "standalone",
         orientation: "portrait",
         start_url: "./",

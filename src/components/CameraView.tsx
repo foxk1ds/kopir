@@ -1,17 +1,28 @@
-import type { RefObject } from "react";
+import type { ReactNode, RefObject } from "react";
+import { cn } from "../lib/cn";
 
 interface CameraViewProps {
   videoRef: RefObject<HTMLVideoElement>;
   canvasRef: RefObject<HTMLCanvasElement>;
+  /** Зеркалим селфи-камеру: видео и canvas — одинаково, чтобы скелет совпадал */
+  mirrored?: boolean;
+  className?: string;
+  children?: ReactNode;
 }
 
 /**
- * <video> с наложенным <canvas> для отрисовки скелета кисти.
- * Canvas-оверлей рисуется императивно (30–60 fps) без ре-рендера React.
+ * Сцена камеры 16:9 со скруглением и стеклянной рамкой.
+ * HUD и оверлеи передаются детьми, чтобы экраны не дублировали обёртку.
  */
-export function CameraView({ videoRef, canvasRef }: CameraViewProps) {
-  // Синхронизируем внутреннее разрешение canvas с видео,
-  // чтобы нормализованные координаты точек (0..1) легли без искажений.
+export function CameraView({
+  videoRef,
+  canvasRef,
+  mirrored = true,
+  className,
+  children,
+}: CameraViewProps) {
+  // Синхронизируем внутреннее разрешение canvas с видео: при object-cover
+  // одинаковые intrinsic-размеры дают одинаковое кадрирование у видео и скелета.
   const handleLoadedMetadata = () => {
     const video = videoRef.current;
     const canvas = canvasRef.current;
@@ -22,15 +33,35 @@ export function CameraView({ videoRef, canvasRef }: CameraViewProps) {
   };
 
   return (
-    <div className="camera-wrap">
+    <div
+      className={cn(
+        "relative aspect-video w-full overflow-hidden rounded-3xl border border-white/10 bg-zinc-900/60",
+        "shadow-2xl shadow-black/50",
+        className,
+      )}
+    >
       <video
         ref={videoRef}
-        className="camera-video"
+        className={cn(
+          "absolute inset-0 h-full w-full object-cover",
+          mirrored && "-scale-x-100",
+        )}
         playsInline
         muted
         onLoadedMetadata={handleLoadedMetadata}
       />
-      <canvas ref={canvasRef} className="camera-canvas" />
+      <canvas
+        ref={canvasRef}
+        className={cn(
+          "absolute inset-0 h-full w-full object-cover",
+          mirrored && "-scale-x-100",
+        )}
+      />
+
+      {/* Нижний градиент — подписи HUD читаются на любом кадре */}
+      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-zinc-950/80 via-transparent to-zinc-950/30" />
+
+      {children}
     </div>
   );
 }

@@ -40,6 +40,8 @@ export interface Sample {
     handedness: Handedness;
     durationMs: number;
     recordedAt: number; // epoch ms
+    source?: "manual" | "auto" | "free"; // как получен сэмпл
+    qualityScore?: number; // 0..1 — оценка чистоты окна (авто-сбор)
   };
   valid: boolean; // прошёл проверку «рука во всех 30 кадрах»
 }
@@ -63,5 +65,7 @@ export interface ExportedSample {
     handedness: Handedness;
     durationMs: number;
     recordedAt: number;
+    source?: "manual" | "auto" | "free";
+    qualityScore?: number;
   };
 }
